@@ -11,13 +11,11 @@ export function RegisterForm() {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
-  const [successMessage, setSuccessMessage] = useState<string | null>(null);
   const [isPending, startTransition] = useTransition();
 
   const handleSubmit = (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
     setErrorMessage(null);
-    setSuccessMessage(null);
 
     startTransition(() => {
       void (async () => {
@@ -38,15 +36,16 @@ export function RegisterForm() {
         }
 
         if (data.session) {
-          setSuccessMessage("Đăng ký thành công. Đang chuyển vào dashboard...");
-          router.replace("/dashboard");
-          router.refresh();
-          return;
+          await supabase.auth.signOut();
         }
 
-        setErrorMessage(
-          "Supabase của bạn vẫn đang bật Confirm email, nên đăng ký xong chưa thể vào ngay. Hãy tắt Confirm email trong Authentication -> Providers -> Email.",
-        );
+        const params = new URLSearchParams({
+          message: "Đăng ký thành công! Vui lòng kiểm tra email",
+          email,
+        });
+
+        router.replace(`/login?${params.toString()}`);
+        router.refresh();
       })();
     });
   };
@@ -105,12 +104,6 @@ export function RegisterForm() {
       {errorMessage ? (
         <div className="rounded-2xl border border-danger/20 bg-red-50 px-4 py-3 text-sm text-danger">
           {errorMessage}
-        </div>
-      ) : null}
-
-      {successMessage ? (
-        <div className="rounded-2xl border border-primary/20 bg-primary/10 px-4 py-3 text-sm text-primary">
-          {successMessage}
         </div>
       ) : null}
 
